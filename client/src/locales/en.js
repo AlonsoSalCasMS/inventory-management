@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,21 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      description: 'Restock orders placed with suppliers',
+      loadFailed: 'Failed to load submitted orders',
+      empty: 'No restock orders have been submitted yet',
+      orderNumber: 'Order Number',
+      orderDate: 'Order Date',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      days: '{count} days',
+      statusSubmitted: 'Submitted'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -165,6 +181,44 @@ export default {
       date: 'Date',
       amount: 'Amount'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Choose a budget and get prioritized restock recommendations',
+    budget: 'Budget',
+    budgetInputLabel: 'Exact budget (USD)',
+    budgetSliderLabel: 'Restock budget',
+    maxBudget: 'Full restock cost',
+    summary: {
+      budget: 'Budget',
+      recommendedTotal: 'Recommended Total',
+      remaining: 'Remaining',
+      itemCount: 'Items',
+      leadTime: 'Order Lead Time'
+    },
+    days: '{count} days',
+    recommendations: 'Recommended Items',
+    updating: 'Updating...',
+    loadFailed: 'Failed to load recommendations',
+    empty: 'This budget is too small to fund any items. Increase the budget to see recommendations.',
+    partial: 'Partial',
+    partialNote: 'Partially funded',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      quantity: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (Days)'
+    },
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderSuccess: 'Order {orderNumber} submitted. Expected delivery: {date}.',
+    orderFailed: 'Failed to place order'
   },
 
   // Demand Forecast
