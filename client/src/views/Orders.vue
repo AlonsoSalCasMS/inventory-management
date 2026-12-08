@@ -5,6 +5,43 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <!-- Shown above the main orders list so newly placed restock orders are visible without scrolling -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submittedOrders.title') }} ({{ restockOrders.length }})</h3>
+        <p class="section-desc">{{ t('orders.submittedOrders.description') }}</p>
+      </div>
+      <div v-if="restockLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="restockError" class="error">{{ restockError }}</div>
+      <div v-else-if="restockOrders.length === 0" class="empty-state">{{ t('orders.submittedOrders.empty') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.submittedOrders.orderNumber') }}</th>
+              <th>{{ t('orders.submittedOrders.orderDate') }}</th>
+              <th>{{ t('orders.submittedOrders.items') }}</th>
+              <th>{{ t('orders.submittedOrders.totalCost') }}</th>
+              <th>{{ t('orders.submittedOrders.leadTime') }}</th>
+              <th>{{ t('orders.submittedOrders.expectedDelivery') }}</th>
+              <th>{{ t('orders.submittedOrders.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="ro in restockOrders" :key="ro.id">
+              <td><strong>{{ ro.order_number }}</strong></td>
+              <td>{{ formatDateSafe(ro.order_date) }}</td>
+              <td>{{ t('orders.itemsCount', { count: ro.items.length }) }}</td>
+              <td><strong>{{ formatMoney(ro.total_cost) }}</strong></td>
+              <td>{{ t('orders.submittedOrders.days', { count: ro.lead_time_days }) }}</td>
+              <td>{{ formatDateSafe(ro.expected_delivery) }}</td>
+              <td><span class="badge info">{{ restockStatusLabel(ro.status) }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,6 +120,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +133,34 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Submitted restock orders: independent of the global filters (no warehouse/category)
+    const restockOrders = ref([])
+    const restockLoading = ref(true)
+    const restockError = ref(null)
+
+    const loadRestockOrders = async () => {
+      try {
+        restockLoading.value = true
+        restockError.value = null
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        restockError.value = t('orders.submittedOrders.loadFailed') + ': ' + err.message
+      } finally {
+        restockLoading.value = false
+      }
+    }
+
+    const formatDateSafe = (value) => {
+      const d = new Date(value)
+      if (isNaN(d.getTime())) return '-'
+      return formatDate(value)
+    }
+
+    const formatMoney = (amount) => formatCurrencyWithDecimals(amount || 0, currentCurrency.value, 2)
+
+    const restockStatusLabel = (status) =>
+      status === 'Submitted' ? t('orders.submittedOrders.statusSubmitted') : status
 
     // Use shared filters
     const {
@@ -153,7 +219,10 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
@@ -164,6 +233,12 @@ export default {
       getOrderStatusClass,
       formatDate,
       currencySymbol,
+      restockOrders,
+      restockLoading,
+      restockError,
+      formatDateSafe,
+      formatMoney,
+      restockStatusLabel,
       translateProductName,
       translateCustomerName
     }
@@ -172,6 +247,22 @@ export default {
 </script>
 
 <style scoped>
+.submitted-orders {
+  margin-bottom: 1.5rem;
+}
+
+.section-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
